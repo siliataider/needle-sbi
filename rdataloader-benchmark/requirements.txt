@@ -1,0 +1,7 @@
+root  # always the latest ROOT from PyPI, no version pin
+# NEEDLE itself, from this checkout (run pip from the repository root)
+-e .
+pytest>=8.3
+pytest-benchmark[histogram]>=5.2
+# CPU build of PyTorch, enough for a data loading benchmark; drop this line on a GPU machine
+--extra-index-url https://download.pytorch.org/whl/cpu
