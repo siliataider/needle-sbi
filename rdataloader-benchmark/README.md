@@ -54,22 +54,25 @@ source .venv/bin/activate
 pip install -r rdataloader-benchmark/requirements.txt
 # put the data in rdataloader-benchmark/data/
 ./rdataloader-benchmark/run.sh fast 1     # NEEDLE's "not slow" set: 1 file, 1000 events, a few minutes
-./rdataloader-benchmark/run.sh slow 512   # up to all 21 files and all events: hours
+./rdataloader-benchmark/run.sh full 512   # whole sample, 8 columns, full data loader pass only: ~10 minutes
+./rdataloader-benchmark/run.sh slow 512   # NEEDLE's "slow" set, every combination up to the whole sample: hours
 ```
 
-The full pytest-benchmark JSON goes to `results/root_vs_parquet_<set>_batch<N>.json`, and a summary
-to `results/latest.json`.
+The full pytest-benchmark JSON goes to `results/root_vs_parquet_<set>_batch<N>.json`. `results/latest.json`
+summarizes every such file: the full data loader pass with all 8 columns, one row per run, and the
+speedup from the whole-sample run if there is one.
 
 ## Results
 
-Fast set on 2026-12-14 (pip ROOT 6.42.00, Intel i5-11500, batch size 1), mean time of a full data
-loader pass over 1000 events:
+Run on 2026-12-17 with ROOT 6.42.02 (`pip install root`), Python 3.13, CPU only, 11th Gen Intel Core
+i5-11500 (12 cores, 31 GB RAM). Mean time of a full data loader pass:
 
-| Columns | uproot + dask | Parquet + dask | RDataLoader |
-|---|---|---|---|
-| 1 (`Track.PID`) | 1.19 s | 0.12 s | 0.056 s |
-| 8 `Track` columns | 1.51 s | 0.25 s | 0.083 s |
+| Sample | Columns | Batch size | uproot + dask | Parquet + dask | RDataLoader |
+|---|---|---|---|---|---|
+| Whole sample: 21 files, 210k events (`run.sh full 512`) | 8 `Track` | 512 | 52.1 s | 22.4 s | 7.93 s |
+| 1 file, 1000 events (`run.sh fast 1`) | 1 (`Track.PID`) | 1 | 1.24 s | 0.13 s | 0.057 s |
+| 1 file, 1000 events (`run.sh fast 1`) | 8 `Track` | 1 | 1.30 s | 0.26 s | 0.084 s |
 
-On the whole sample (21 files, 210k events, 8 columns, measured in September 2026 with a ROOT 6.41
-nightly wheel): 27.4 s for Parquet, 56.5 s for uproot and 13.5 s for RDataLoader at batch size 1;
-21.8 s, 50.8 s and 8.35 s at batch size 512.
+On the whole sample, RDataLoader is 6.6× faster than uproot + dask and 2.8× faster than Parquet + dask,
+reading the original Delphes ROOT files. The September 2026 measurement with a ROOT 6.41 nightly wheel
+gave the same picture (50.8 s, 21.8 s and 8.35 s).

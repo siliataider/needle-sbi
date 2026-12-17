@@ -1,42 +1,41 @@
 {
-  "set": "fast: 1 file, 1000 events, batch size 1",
-  "date": "2026-12-14",
+  "date": "2026-12-17",
+  "root_version": "6.42.02",
   "machine": "11th Gen Intel(R) Core(TM) i5-11500 @ 2.70GHz",
-  "root_version": "6.42.00",
-  "mean_time_s": {
-    "column_mode=one-file_percentage=0.0-num_events=1000-test_method=only_metadata": {
-      "root": 0.4516,
-      "parquet": 0.023,
-      "rdataloader": 0.0086
-    },
-    "column_mode=config-file_percentage=0.0-num_events=1000-test_method=only_metadata": {
-      "root": 0.4803,
-      "parquet": 0.0228,
-      "rdataloader": 0.0106
-    },
-    "column_mode=one-file_percentage=0.0-num_events=1000-test_method=materialize_partitions": {
-      "root": 0.5355,
-      "parquet": 0.0397,
-      "rdataloader": 0.0248
-    },
-    "column_mode=config-file_percentage=0.0-num_events=1000-test_method=materialize_partitions": {
-      "root": 0.7023,
-      "parquet": 0.1534,
-      "rdataloader": 0.2727
-    },
-    "column_mode=one-file_percentage=0.0-num_events=1000-test_method=iterate_dataloader": {
-      "root": 1.1905,
-      "parquet": 0.1237,
-      "rdataloader": 0.0562
-    },
-    "column_mode=config-file_percentage=0.0-num_events=1000-test_method=iterate_dataloader": {
-      "root": 1.5112,
-      "parquet": 0.2489,
-      "rdataloader": 0.0834
-    }
-  },
+  "summary": "full data loader pass, 8 Track columns, 21 files, all events, batch size 512",
   "speedup": {
-    "min": 2.2,
-    "max": 21.18
+    "min": 2.8,
+    "max": 6.6
+  },
+  "table": {
+    "columns": [
+      "sample",
+      "batch size",
+      "uproot + dask [s]",
+      "Parquet + dask [s]",
+      "RDataLoader [s]",
+      "RDataLoader vs uproot",
+      "RDataLoader vs Parquet"
+    ],
+    "rows": [
+      [
+        "21 files, all events",
+        512,
+        52.13,
+        22.42,
+        7.93,
+        "6.6×",
+        "2.8×"
+      ],
+      [
+        "1 file, 1000 events",
+        1,
+        1.3,
+        0.26,
+        0.08,
+        "15.6×",
+        "3.1×"
+      ]
+    ]
   }
 }

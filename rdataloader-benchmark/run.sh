@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Run the NEEDLE RDataLoader benchmark. See README.md in this folder.
 #
-#   ./rdataloader-benchmark/run.sh [fast|slow] [BATCH_SIZE]
+#   ./rdataloader-benchmark/run.sh [fast|full|slow] [BATCH_SIZE]
 #
 # Runs NEEDLE's own ROOT vs Parquet benchmark (tests/benchmarks/test_root_vs_parquet.py), which now
-# has a third arm, "rdataloader". "fast" is NEEDLE's "not slow" set (1 file, 1000 events, a few
-# minutes); "slow" is the full set, up to all files and all events (hours).
+# has a third arm, "rdataloader".
+#   fast: NEEDLE's "not slow" set, 1 file and 1000 events (a few minutes)
+#   full: the whole sample (all files, all events), all configured columns, full data loader pass
+#         only (tens of minutes)
+#   slow: NEEDLE's "slow" set, every combination up to all files and all events (hours)
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -23,14 +26,18 @@ if ! compgen -G "$DELPHES_DATA_ROOT" > /dev/null; then
   exit 1
 fi
 
+select=()
 case "$SET" in
-  fast) marks="not slow" ;;
-  slow) marks="slow" ;;
-  *) echo "Usage: $0 [fast|slow] [BATCH_SIZE]" >&2; exit 1 ;;
+  fast) select=(-m "not slow") ;;
+  full) select=(-m slow -k "iterate_dataloader and files_100percent and events_all and columns_config"
+                --benchmark-min-rounds=3) ;;
+  slow) select=(-m slow) ;;
+  *) echo "Usage: $0 [fast|full|slow] [BATCH_SIZE]" >&2; exit 1 ;;
 esac
 
 json="$HERE/results/root_vs_parquet_${SET}_batch${BENCH_BATCH_SIZE}.json"
-python -m pytest tests/benchmarks/test_root_vs_parquet.py --benchmark-only -m "$marks" \
+python -m pytest tests/benchmarks/test_root_vs_parquet.py --benchmark-only "${select[@]}" \
   --benchmark-json="$json" -p no:cacheprovider -q
-python "$HERE/summarize.py" "$json" "$SET" "$BENCH_BATCH_SIZE" > "$HERE/results/latest.json"
+# Summarizes every results/root_vs_parquet_*.json, not only this run
+python "$HERE/summarize.py" "$HERE/results" > "$HERE/results/latest.json"
 cat "$HERE/results/latest.json"
